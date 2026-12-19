@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using Snipnote.Capture;
 using Snipnote.Editor;
 using Snipnote.Settings;
 
@@ -93,7 +94,7 @@ public static class Theme
     public static void ApplyToOpenWindows(AppTheme theme)
     {
         foreach (Window window in Application.Current.Windows)
-            if (window is EditorWindow or SettingsWindow)
+            if (window is EditorWindow or SettingsWindow or ChoiceWindow)
                 Apply(window, theme);
     }
 

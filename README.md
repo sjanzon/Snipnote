@@ -31,6 +31,7 @@ You can also repeat the last region, capture the entire screen, or use a delay t
 - Elements stay editable: select them later to move, recolor or delete them
 - Elements may extend beyond the screenshot, and the image grows with them
 - Copy to the clipboard or save as PNG or JPG
+- If you prefer, skip the editor and copy captures directly, or choose each time
 
 New areas around the screenshot are transparent in PNG files and white in JPG files.
 
@@ -154,7 +155,7 @@ Each tool has its own key, which is also shown in its tooltip. The keys depend o
 | Page | What you can change |
 |---|---|
 | General | Theme, language, start with Windows |
-| Capture | Shortcuts, delay (3, 5 or 10 seconds), include the mouse pointer, copy every capture immediately |
+| Capture | Shortcuts, delay (3, 5 or 10 seconds), include the mouse pointer, after capturing: open the editor, also copy, copy only or ask every time |
 | Magnifier | Size, magnification, crosshair in the magnifier and across the screen |
 | Editor | Toolbar at the bottom or top, tool and color when opening, file format, JPG quality, close after copying or saving |
 

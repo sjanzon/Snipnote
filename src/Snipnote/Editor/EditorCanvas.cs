@@ -542,6 +542,7 @@ public sealed partial class EditorCanvas : FrameworkElement
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
+        if (ConstrainDrag(e, true)) return;
         // Keys from the input field are text, not shortcuts
         if (_textBox is not null) return;
         var shift = Keyboard.Modifiers == ModifierKeys.Shift;
@@ -564,6 +565,20 @@ public sealed partial class EditorCanvas : FrameworkElement
                 break;
             default: e.Handled = false; break;
         }
+    }
+
+    protected override void OnKeyUp(KeyEventArgs e)
+    {
+        base.OnKeyUp(e);
+        ConstrainDrag(e, false);
+    }
+
+    /// <summary>Pressing or releasing Shift changes the shape right away, not only with the next mouse movement.</summary>
+    private bool ConstrainDrag(KeyEventArgs e, bool constrain)
+    {
+        if (e.Key is not (Key.LeftShift or Key.RightShift) || _drag is not (DragKind.Create or DragKind.Handle)) return false;
+        ContinueDrag(ToView(_lastPoint), constrain);
+        return e.Handled = true;
     }
 
     private void Escape()

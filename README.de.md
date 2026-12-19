@@ -31,6 +31,7 @@ wiederholen, den ganzen Bildschirm aufnehmen oder mit einer Wartezeit geöffnete
 - Elemente bleiben bearbeitbar: Du kannst sie später auswählen und verschieben, umfärben oder löschen
 - Elemente dürfen über den Screenshot hinausragen, das Bild wächst mit
 - In die Zwischenablage kopieren oder als PNG oder JPG speichern
+- Auf Wunsch ohne Editor direkt kopieren oder jedes Mal auswählen
 
 Neue Flächen neben dem Screenshot sind in PNG-Dateien transparent und in JPG-Dateien weiß.
 
@@ -155,7 +156,7 @@ englischen stehen in der [englischen README](README.md#tools-in-the-editor).
 | Seite | Was du ändern kannst |
 |---|---|
 | Allgemein | Design, Sprache, Start mit Windows |
-| Aufnahme | Tastenkürzel, Wartezeit (3, 5 oder 10 Sekunden), Mauszeiger mit aufnehmen, jede Aufnahme sofort kopieren |
+| Aufnahme | Tastenkürzel, Wartezeit (3, 5 oder 10 Sekunden), Mauszeiger mit aufnehmen, nach der Aufnahme: Editor öffnen, zusätzlich kopieren, nur kopieren oder jedes Mal fragen |
 | Lupe | Größe, Vergrößerung, Fadenkreuz in der Lupe und über den ganzen Bildschirm |
 | Editor | Werkzeugleiste unten oder oben, Werkzeug und Farbe beim Öffnen, Dateiformat, JPG-Qualität, Schließen nach dem Kopieren oder Speichern |
 

@@ -31,7 +31,18 @@ public static class ToolLabels
 
     public static string Name(EditorTool tool) => Strings.IsGerman ? Find(tool).German : Find(tool).English;
 
-    public static string ToolTip(EditorTool tool) => $"{Name(tool)} ({KeyOf(Find(tool))})";
+    public static string ToolTip(EditorTool tool)
+    {
+        var shift = tool switch
+        {
+            EditorTool.Rectangle => Strings.ShiftSquare,
+            EditorTool.Ellipse => Strings.ShiftCircle,
+            EditorTool.Line or EditorTool.Arrow => Strings.ShiftLine,
+            _ => null
+        };
+        var label = $"{Name(tool)} ({KeyOf(Find(tool))})";
+        return shift is null ? label : $"{label}\n{shift}";
+    }
 
     /// <summary>Keys in the current language. An editor keeps them so that they always match its tooltips.</summary>
     public static Dictionary<Key, EditorTool> CreateKeyMap() => Labels.ToDictionary(KeyOf, l => l.Tool);

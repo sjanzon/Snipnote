@@ -14,6 +14,9 @@ public enum AppTheme
 
 public enum AppLanguage { System, German, English }
 
+/// <summary>What happens to a new capture.</summary>
+public enum AfterCapture { Editor, EditorAndCopy, Copy, Ask }
+
 /// <summary>User settings, stored in %AppData%\Snipnote\settings.json.</summary>
 public sealed class AppSettings
 {
@@ -47,8 +50,16 @@ public sealed class AppSettings
 
     public bool CaptureCursor { get; set; }
 
-    /// <summary>Also put every capture on the clipboard right away.</summary>
-    public bool CopyOnCapture { get; set; }
+    public AfterCapture AfterCapture { get; set; }
+
+    /// <summary>Switch in files up to version 1.0.0. It is only read, so it disappears with the next save.</summary>
+    public bool CopyOnCapture
+    {
+        set
+        {
+            if (value) AfterCapture = AfterCapture.EditorAndCopy;
+        }
+    }
 
     public int CaptureDelay { get; set; } = CaptureDelays[0];
 
@@ -103,6 +114,7 @@ public sealed class AppSettings
         settings.JpegQuality = Math.Clamp(settings.JpegQuality, MinJpegQuality, MaxJpegQuality);
         if (!Enum.IsDefined(settings.Theme)) settings.Theme = AppTheme.System;
         if (!Enum.IsDefined(settings.Language)) settings.Language = AppLanguage.System;
+        if (!Enum.IsDefined(settings.AfterCapture)) settings.AfterCapture = AfterCapture.Editor;
         if (!CaptureDelays.Contains(settings.CaptureDelay)) settings.CaptureDelay = CaptureDelays[0];
         if (!Enum.IsDefined(settings.DefaultTool) || settings.DefaultTool is EditorTool.Crop or EditorTool.Rotate or EditorTool.Ocr)
             settings.DefaultTool = EditorTool.Arrow;

@@ -32,6 +32,12 @@ public partial class SettingsWindow : Window
 
     private static readonly Choice[] FormatChoices = [new(false, "PNG"), new(true, "JPG")];
 
+    private static Choice[] AfterCaptureChoices =>
+    [
+        new(AfterCapture.Editor, Strings.OpenEditor), new(AfterCapture.EditorAndCopy, Strings.OpenEditorAndCopy),
+        new(AfterCapture.Copy, Strings.CopyOnly), new(AfterCapture.Ask, Strings.AskEveryTime)
+    ];
+
     private static Choice[] OptionsBarChoices => [new(false, Strings.AtBottom), new(true, Strings.AtTop)];
 
     /// <summary>The texts of this window are outdated, it has to be opened again.</summary>
@@ -77,6 +83,7 @@ public partial class SettingsWindow : Window
         LanguageBox.ItemsSource = LanguageChoices;
         ThemeBox.ItemsSource = ThemeChoices;
         FormatBox.ItemsSource = FormatChoices;
+        AfterCaptureBox.ItemsSource = AfterCaptureChoices;
         OptionsBarBox.ItemsSource = OptionsBarChoices;
         DelayBox.ItemsSource = AppSettings.CaptureDelays.Select(d => new Choice(d, Strings.Seconds(d))).ToArray();
         foreach (var (name, color) in ColorPalette.Colors) AddSwatch(name, color);
@@ -92,9 +99,9 @@ public partial class SettingsWindow : Window
         SizeSlider.ValueChanged += (_, _) => Apply();
         ZoomSlider.ValueChanged += (_, _) => Apply();
         QualitySlider.ValueChanged += (_, _) => Apply();
-        foreach (var box in new[] { CrosshairBox, ScreenCrosshairBox, CursorBox, CopyOnCaptureBox, CloseAfterCopyBox, CloseAfterSaveBox })
+        foreach (var box in new[] { CrosshairBox, ScreenCrosshairBox, CursorBox, CloseAfterCopyBox, CloseAfterSaveBox })
             box.Click += (_, _) => Apply();
-        foreach (var box in new[] { ToolBox, FormatBox, DelayBox, OptionsBarBox })
+        foreach (var box in new[] { ToolBox, FormatBox, DelayBox, AfterCaptureBox, OptionsBarBox })
             box.SelectionChanged += (_, _) => Apply();
         ThemeBox.SelectionChanged += (_, _) =>
         {
@@ -161,9 +168,9 @@ public partial class SettingsWindow : Window
     // Read everything before filling in: the very first change already writes all values back through Apply
     private void ShowCapture(AppSettings source)
     {
-        var (cursor, copy, delay) = (source.CaptureCursor, source.CopyOnCapture, source.CaptureDelay);
+        var (cursor, after, delay) = (source.CaptureCursor, source.AfterCapture, source.CaptureDelay);
         CursorBox.IsChecked = cursor;
-        CopyOnCaptureBox.IsChecked = copy;
+        AfterCaptureBox.SelectedValue = after;
         DelayBox.SelectedValue = delay;
     }
 
@@ -190,7 +197,6 @@ public partial class SettingsWindow : Window
         _settings.ShowScreenCrosshair = ScreenCrosshairBox.IsChecked == true;
         _settings.CaptureCursor = CursorBox.IsChecked == true;
         _settings.JpegQuality = (int)QualitySlider.Value;
-        _settings.CopyOnCapture = CopyOnCaptureBox.IsChecked == true;
         _settings.CloseAfterCopy = CloseAfterCopyBox.IsChecked == true;
         _settings.CloseAfterSave = CloseAfterSaveBox.IsChecked == true;
         if (ToolBox.SelectedValue is EditorTool tool) _settings.DefaultTool = tool;
@@ -200,6 +206,7 @@ public partial class SettingsWindow : Window
             _settings.OptionsBarOnTop = onTop;
             foreach (var editor in Application.Current.Windows.OfType<EditorWindow>()) editor.PlaceOptionsBar();
         }
+        if (AfterCaptureBox.SelectedValue is AfterCapture after) _settings.AfterCapture = after;
         if (DelayBox.SelectedValue is int delay) _settings.CaptureDelay = delay;
         SizeValue.Text = $"{_settings.MagnifierSize} px";
         ZoomValue.Text = Strings.MagnificationValue(_settings.MagnifierZoom);

@@ -1,4 +1,6 @@
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Media.Imaging;
 using Snipnote.Editor;
 using Snipnote.Settings;
 using Snipnote.Shared;
@@ -9,6 +11,7 @@ public sealed class CaptureController(AppSettings settings)
 {
     private Int32Rect? _lastRegion;
     private bool _isSelecting;
+    private ChoiceWindow? _choice;
     private EditorWindow? _target;   // most recently used editor, captures are appended to it
 
     /// <summary>One of the editors asks for the settings window.</summary>
@@ -17,6 +20,7 @@ public sealed class CaptureController(AppSettings settings)
     public void StartSelection()
     {
         if (_isSelecting) return;
+        DropChoice();
         _isSelecting = true;
         try
         {
@@ -35,6 +39,7 @@ public sealed class CaptureController(AppSettings settings)
     public void RepeatLastRegion()
     {
         if (_isSelecting) return;
+        DropChoice();
         if (_lastRegion is not { } region || !Open(ScreenSnapshot.Take(settings.CaptureCursor), region))
             StartSelection();
     }
@@ -43,6 +48,7 @@ public sealed class CaptureController(AppSettings settings)
     public void CaptureScreen()
     {
         if (_isSelecting) return;
+        DropChoice();
         var b = System.Windows.Forms.Screen.FromPoint(System.Windows.Forms.Cursor.Position).Bounds;
         Open(ScreenSnapshot.Take(settings.CaptureCursor), new Int32Rect(b.X, b.Y, b.Width, b.Height), remember: false);
     }
@@ -75,7 +81,7 @@ public sealed class CaptureController(AppSettings settings)
             StitchOutcome.TooLarge => Strings.AppendTooLarge,
             _ => Strings.AppendNotPossible
         });
-        if (settings.CopyOnCapture && outcome is (StitchOutcome.Joined or StitchOutcome.Uncertain or StitchOutcome.Appended))
+        if (settings.AfterCapture == AfterCapture.EditorAndCopy && outcome is (StitchOutcome.Joined or StitchOutcome.Uncertain or StitchOutcome.Appended))
             editor.CopyCapture();
     }
 
@@ -83,6 +89,59 @@ public sealed class CaptureController(AppSettings settings)
     {
         if (snapshot.Crop(region) is not { } image) return false;
         if (remember) _lastRegion = region;
+        if (settings.AfterCapture == AfterCapture.Ask) Ask(image, region);
+        else Finish(settings.AfterCapture, image, region);
+        return true;
+    }
+
+    private void Ask(BitmapSource image, Int32Rect region)
+    {
+        var choice = _choice = new ChoiceWindow(settings.Theme);
+        choice.Chosen += action => Finish(action, image, region);
+        choice.Closed += (_, _) =>
+        {
+            if (_choice == choice) _choice = null;
+        };
+        choice.Show();
+        choice.Activate();
+    }
+
+    /// <summary>A new capture replaces the one that is still waiting for an answer.</summary>
+    private void DropChoice() => _choice?.Close();
+
+    private void Finish(AfterCapture action, BitmapSource image, Int32Rect region)
+    {
+        if (action == AfterCapture.Copy)
+        {
+            if (TryCopy(image))
+            {
+                // The last capture has no editor, so appending must not end up in an older one
+                _target = null;
+                NoticeWindow.Show(Strings.CopiedToClipboard);
+                return;
+            }
+            // Rather open the editor than lose the capture
+            NoticeWindow.Show(Strings.ClipboardBusyEditor);
+        }
+        OpenEditor(image, region);
+        if (action == AfterCapture.EditorAndCopy) _target?.CopyCapture();
+    }
+
+    private static bool TryCopy(BitmapSource image)
+    {
+        try
+        {
+            Clipboard.SetDataObject(ImageExport.CreateClipboardData(new EditorDocument(image).State), copy: true);
+            return true;
+        }
+        catch (ExternalException)
+        {
+            return false;
+        }
+    }
+
+    private void OpenEditor(BitmapSource image, Int32Rect region)
+    {
         var editor = new EditorWindow(image, settings) { CaptureRegion = region };
         _target = editor;
         editor.Activated += (_, _) => _target = editor;
@@ -93,7 +152,5 @@ public sealed class CaptureController(AppSettings settings)
         };
         editor.Show();
         editor.Activate();
-        if (settings.CopyOnCapture) editor.CopyCapture();
-        return true;
     }
 }

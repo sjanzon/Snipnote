@@ -64,9 +64,16 @@ public static class Strings
 
     // ---- Capture and appending ----
 
+    public static string Edit => Pick("Bearbeiten", "Edit");
+    public static string Discard => Pick("Verwerfen", "Discard");
+    public static string DiscardToolTip => Pick("Verwerfen (Esc)", "Discard (Esc)");
+    public static string ClipboardBusyEditor => Pick(
+        "Die Zwischenablage ist gerade belegt. Die Aufnahme öffnet sich deshalb im Editor.",
+        "The clipboard is in use right now, so the capture opens in the editor.");
+
     public static string AppendNothingCaptured => Pick(
-        "Nimm zuerst einen Bereich auf. Danach kannst du weiterscrollen und anhängen.",
-        "Capture a region first. Then you can scroll on and append.");
+        "Öffne zuerst eine Aufnahme im Editor. Danach kannst du weiterscrollen und anhängen.",
+        "Open a capture in the editor first. Then you can scroll on and append.");
     public static string AppendOwnWindowActive => Pick(
         "Klicke zuerst in das Fenster, das du aufnehmen möchtest, und scrolle weiter.",
         "First click into the window you want to capture and scroll on.");
@@ -88,6 +95,12 @@ public static class Strings
     public static string AppendNotPossible => Pick(
         "Nach dem Zuschneiden oder Drehen lässt sich nichts mehr anhängen.",
         "Nothing can be appended after cropping or rotating.");
+
+    // ---- Tools ----
+
+    public static string ShiftSquare => Pick("Umschalt: Quadrat", "Shift: square");
+    public static string ShiftCircle => Pick("Umschalt: Kreis", "Shift: circle");
+    public static string ShiftLine => Pick("Umschalt: waagerecht, senkrecht oder 45°", "Shift: horizontal, vertical or 45°");
 
     // ---- Colors ----
 
@@ -240,9 +253,12 @@ public static class Strings
         "Leaves time to open menus, for example, before a delayed capture.");
     public static string Seconds(int seconds) => Pick($"{seconds} Sekunden", $"{seconds} seconds");
     public static string CaptureCursor => Pick("Mauszeiger mit aufnehmen", "Include mouse pointer");
-    public static string CopyOnCapture => Pick("Sofort kopieren", "Copy immediately");
-    public static string CopyOnCaptureHint => Pick(
-        "Legt jede Aufnahme zusätzlich in die Zwischenablage.", "Also puts every capture on the clipboard.");
+    public static string AfterCapturing => Pick("Nach der Aufnahme", "After capturing");
+    public static string AfterCapturingHint => Pick("Was mit einem neuen Screenshot passiert.", "What happens to a new screenshot.");
+    public static string OpenEditor => Pick("Editor öffnen", "Open editor");
+    public static string OpenEditorAndCopy => Pick("Editor öffnen und kopieren", "Open editor and copy");
+    public static string CopyOnly => Pick("Nur kopieren", "Copy only");
+    public static string AskEveryTime => Pick("Jedes Mal fragen", "Ask every time");
 
     public static string HotkeyHint => Pick("Klicke auf ein Tastenkürzel, um es zu ändern.", "Click a shortcut to change it.");
     public static string HotkeyBlocked(Hotkey hotkey) => Pick(

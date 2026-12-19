@@ -25,6 +25,10 @@ static class P {
   s.Redo(); s.Undo();
   s.Tool=EditorTool.Ellipse; Drag(460,50,560,90,true); Check("Umschalt ergibt Kreis", ((BoxAnnotation)s.Selected!).Box.Size==new Size(100,100));
   s.ChangeStyle(q=>q with{Size=6},"thickness"); s.ChangeStyle(q=>q with{Size=9},"thickness"); s.Undo();
+  { int n=d.State.Items.Count; s.Tool=EditorTool.Rectangle; s.BeginDrag(s.ToView(new Point(600,200))); s.ContinueDrag(s.ToView(new Point(660,230)),false);
+   void Key1(RoutedEvent ev)=>s.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,PresentationSource.FromVisual(w),0,System.Windows.Input.Key.LeftShift){RoutedEvent=ev});
+   Size Live()=>((BoxAnnotation)typeof(EditorCanvas).GetField("_live",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance)!.GetValue(s)!).Box.Size;
+   Key1(UIElement.KeyDownEvent); Check("Umschalt wirkt ohne Mausbewegung", Live()==new Size(60,60)); Key1(UIElement.KeyUpEvent); Check("Loslassen ebenfalls", Live()==new Size(60,30)); s.CancelDrag(); s.Tool=EditorTool.Ellipse; Check("nichts angelegt", d.State.Items.Count==n); }
   Check("Regler ist ein Undo-Schritt", d.State.Items[2].Style.Size==4);
   s.Tool=EditorTool.Pen; s.BeginDrag(s.ToView(new Point(60,200))); for(int i=0;i<60;i++) s.ContinueDrag(s.ToView(new Point(60+i*3,200+Math.Sin(i/5.0)*20)),false); s.EndDrag();
   Check("Freihand", d.State.Items[^1] is PenAnnotation{Points.Count:>30});

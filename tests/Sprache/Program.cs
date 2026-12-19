@@ -27,7 +27,7 @@ static class P {
    if(isEn){ var found=Shown(w).Where(german.Contains).Distinct().ToList(); Check("Editor ganz auf Englisch "+string.Join(", ",found), found.Count==0); }
 
    // Each key selects its tool, and the tooltip names exactly this key
-   var map=ToolLabels.CreateKeyMap(); bool keys=map.Count==Enum.GetValues<EditorTool>().Length; foreach(var (key,tool) in map){ s.Tool=tool==EditorTool.Select?EditorTool.Line:EditorTool.Select; Press(key); keys&=s.Tool==tool&&ToolLabels.ToolTip(tool).EndsWith($"({key})"); }
+   var map=ToolLabels.CreateKeyMap(); bool keys=map.Count==Enum.GetValues<EditorTool>().Length; foreach(var (key,tool) in map){ s.Tool=tool==EditorTool.Select?EditorTool.Line:EditorTool.Select; Press(key); keys&=s.Tool==tool&&ToolLabels.ToolTip(tool).Split('\n')[0].EndsWith($"({key})"); }
    Check("Tasten der Werkzeuge "+string.Join("",map.Keys), keys);
    // An open editor keeps the keys that its tooltips show
    Strings.Use(isEn?AppLanguage.German:AppLanguage.English); s.Tool=EditorTool.Select; Press(isEn?Key.A:Key.P); Check("offener Editor behaelt seine Tasten", s.Tool==EditorTool.Arrow); Strings.Use(language);
