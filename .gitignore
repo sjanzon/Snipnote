@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+out/
+
+# Local notes, not part of the project
+CLAUDE.md
+docs/Ideen.md
+.claude/
